@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>悟空分身智能助手</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ff6b35, #f7931e);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* 登录界面 */
+    .login-container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      border: 3px solid #ff4500;
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #ff4500;
+    }
+
+    .form-item {
+      margin-bottom: 20px;
+    }
+
+    .form-item label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .form-item input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #ff6b35;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: #ff4500;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* 聊天界面 */
+    .wukong-chat-box {
+      width: 1200px;
+      height: 90vh;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 4px solid #ff4500;
+    }
+
+    .chat-header {
+      background: #ff4500;
+      color: white;
+      padding: 18px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logout-btn {
+      background: white;
+      color: #ff4500;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .user-message {
+      align-self: flex-end;
+      background: #ff6b35;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bot-message {
+      align-self: flex-start;
+      background: #fff;
+      color: #333;
+      border: 1px solid #eee;
+      border-bottom-left-radius: 4px;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin: 0 2px;
+      background: #ff4500;
+      border-radius: 50%;
+      animation: loading 1s infinite alternate;
+    }
+
+    @keyframes loading {
+      0% { opacity: 0.3; transform: translateY(0); }
+      100% { opacity: 1; transform: translateY(-6px); }
+    }
+
+    .chat-input-area {
+      padding: 16px;
+      background: white;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 12px;
+    }
+
+    #userInput {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #ff6b35;
+      border-radius: 30px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    #sendBtn {
+      padding: 14px 24px;
+      background: #ff4500;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 管理后台 */
+    .admin-container {
+      background: white;
+      width: 1200px;
+      border-radius: 20px;
+      padding: 30px;
+      border: 4px solid #ff4500;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .admin-header h2 {
+      color: #ff4500;
+    }
+
+    .tool-btn {
+      padding: 10px 20px;
+      background: #ff4500;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+
+    .user-table th, .user-table td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .user-table th {
+      background: #ff6b35;
+      color: white;
+    }
+
+    .analysis-box {
+      padding: 20px;
+      background: #fafafa;
+      border-radius: 10px;
+      margin-top: 20px;
+      white-space: pre-wrap;
+      min-height: 120px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .active {
+      display: flex !important;
+      flex-direction: column;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ========== 登录页面 ========== -->
+  <div id="loginPage" class="page active">
+    <div class="login-container">
+      <h2>👑 悟空分身智能助手</h2>
+      <div class="form-item">
+        <label>用户名</label>
+        <input id="username" placeholder="请输入用户名">
+      </div>
+      <div class="form-item">
+        <label>密码</label>
+        <input id="password" type="password" placeholder="请输入密码">
+      </div>
+      <button class="login-btn" onclick="login()">登录</button>
+    </div>
+  </div>
+
+  <!-- ========== 用户聊天页面 ========== -->
+  <div id="chatPage" class="page">
+    <div class="wukong-chat-box">
+      <div class="chat-header">
+        <span>悟空分身 · 智能问答</span>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+      </div>
+      <div class="chat-messages" id="messageContainer">
+        <div class="message bot-message">你好！我是悟空分身智能回复助手，我能为你解答悟空分身软件相关问题，有疑问尽管问。</div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="userInput" placeholder="请输入问题..." autocomplete="off">
+        <button id="sendBtn">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 管理员后台 ========== -->
+  <div id="adminPage" class="page">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h2>🔧 管理员后台 - 用户管理</h2>
+        <div>
+          <button class="tool-btn" onclick="analyseUserBehavior()">分析用户行为</button>
+          <button class="tool-btn" onclick="logout()">退出登录</button>
+        </div>
+      </div>
+
+      <table class="user-table">
+        <tr>
+          <th>用户ID</th>
+          <th>用户名</th>
+          <th>用户问题</th>
+          <th>时间</th>
+        </tr>
+        <tbody id="userTableBody"></tbody>
+      </table>
+
+      <div class="analysis-box" id="analysisResult">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 配置 ====================
+    const COZE_CONFIG = {
+      token: 'pat_4sqcNvK7HRwKkgdUhLiN29KyYBXlIIffv1CdramNc6DYOqpoKt4M6qpgb86LWBBq',
+      botId: '7628817314590441482',
+    };
+
+    // 账号列表
+    const accountList = [
+      { username: 'user', password: '123456', role: 'user' },
+      { username: 'admin', password: '123456', role: 'admin' }
+    ];
+
+    let currentUser = null;
+
+    // ==================== 登录 ====================
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      const user = accountList.find(a => a.username === username && a.password === password);
+      if (!user) {
+        alert('账号或密码错误');
+        return;
+      }
+
+      currentUser = {
+        username: user.username,
+        role: user.role,
+        userId: '1776302743395'
+      };
+
+      if (user.role === 'user') {
+        showPage('chatPage');
+      } else {
+        showPage('adminPage');
+        loadUserData();
+      }
+    }
+
+    // ==================== 退出登录 ====================
+    function logout() {
+      currentUser = null;
+      showPage('loginPage');
+    }
+
+    // ==================== 切换页面 ====================
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // ==================== 聊天逻辑 ====================
+    const msgContainer = document.getElementById('messageContainer');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    sendBtn.onclick = send;
+    userInput.onkeydown = e => e.key === 'Enter' && send();
+
+    async function send() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      userInput.value = '';
+      sendBtn.disabled = true;
+      addMsg(text, 'user');
+      saveUserQuestion(text);
+
+      const botMsg = addMsg('', 'bot');
+
+      try {
+        const resp = await fetch('https://api.coze.cn/v3/chat', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${COZE_CONFIG.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            bot_id: COZE_CONFIG.botId,
+            user_id: currentUser.userId.toString(),
+            stream: true,
+            auto_save_history: true,
+            additional_messages: [
+              { role: "user", content: text, content_type: "text" }
+            ]
+          })
+        });
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          let currentEvent = '';
+          for (const line of lines) {
+            const l = line.trim();
+            if (!l) continue;
+
+            if (l.startsWith('event:')) {
+              currentEvent = l.replace('event:', '').trim();
+              continue;
+            }
+
+            if (l.startsWith('data:')) {
+              const dataStr = l.replace('data:', '').trim();
+              if (dataStr === '[DONE]') continue;
+
+              try {
+                const data = JSON.parse(dataStr);
+                // 统一修正：data.data.content
+                if (currentEvent === 'conversation.message.delta' && data.content) {
+                  botMsg.innerHTML += data.content;
+                  scrollToBottom();
+                }
+              } catch (e) {}
+            }
+          }
+        }
+
+      } catch (err) {
+        botMsg.innerHTML = '❌ 出错：' + err.message;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function addMsg(text, type) {
+      const div = document.createElement('div');
+      div.className = `message ${type}-message`;
+      div.innerHTML = text;
+      msgContainer.appendChild(div);
+      scrollToBottom();
+      return div;
+    }
+
+    function scrollToBottom() {
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    // ==================== 保存用户问题 ====================
+    function saveUserQuestion(question) {
+      const list = JSON.parse(localStorage.getItem('userQuestions') || '[]');
+      list.push({
+        userId: currentUser.userId,
+        username: currentUser.username,
+        question,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('userQuestions', JSON.stringify(list));
+    }
+
+    // ==================== 加载用户数据 ====================
+    function loadUserData() {
+      const list = JSON.parse(localStorage.getItem('userQuestions') || '[]');
+      const tbody = document.getElementById('userTableBody');
+      tbody.innerHTML = '';
+
+      list.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.userId}</td>
+          <td>${item.username}</td>
+          <td>${item.question}</td>
+          <td>${item.time}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== 分析用户行为 ====================
+    async function analyseUserBehavior() {
+      const list = JSON.parse(localStorage.getItem('userQuestions') || '[]');
+      if (list.length === 0) {
+        document.getElementById('analysisResult').innerText = '暂无用户数据';
+        return;
+      }
+
+      const questions = list.map(i => i.question);
+      const prompt = `用户的问题是${questions.join('和')}`;
+
+      const el = document.getElementById('analysisResult');
+      el.innerText = '';
+
+      try {
+        const resp = await fetch('https://api.coze.cn/v3/chat', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${COZE_CONFIG.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            bot_id: "7628979320488804362",
+            user_id: "admin",
+            stream: true,
+            auto_save_history: true,
+            additional_messages: [
+              { role: "user", content: prompt, content_type: "text" }
+            ]
+          })
+        });
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          let currentEvent = '';
+          for (const line of lines) {
+            const l = line.trim();
+            if (!l) continue;
+
+            if (l.startsWith('event:')) {
+              currentEvent = l.replace('event:', '').trim();
+            } else if (l.startsWith('data:')) {
+              const dataStr = l.replace('data:', '').trim();
+              if (dataStr === '[DONE]') continue;
+
+              try {
+                const data = JSON.parse(dataStr);
+                // 兼容两种常见的返回结构
+                const content = data.content || data.data?.content;
+                if (currentEvent === 'conversation.message.delta' && content) {
+                  el.innerText += content;
+                }
+              } catch (e) {}
+            }
+          }
+        }
+
+      } catch (e) {
+        el.innerText = '分析失败';
+      }
+    }
+  </script>
+</body>
+</html>
